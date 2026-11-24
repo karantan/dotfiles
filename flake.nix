@@ -449,17 +449,6 @@
           config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/claude/CLAUDE.md";
       };
 
-      # Weekdays at 08:00 (or on wake, if asleep then): create today's UpNote
-      # TODO note with yesterday's unchecked items.
-      launchd.agents.upnote-todo = {
-        enable = true;
-        config = {
-          ProgramArguments = [ "${pkgs.python3}/bin/python3" "${./bin/upnote-todo}" "new" ];
-          StartCalendarInterval = map (d: { Weekday = d; Hour = 8; Minute = 0; }) [ 1 2 3 4 5 ];
-          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/upnote-todo.log";
-        };
-      };
-
       # Claude Code: the package (tracking unstable — it releases often) plus
       # ~/.claude/settings.json, both managed by the Home Manager module.
       programs.claude-code = {
