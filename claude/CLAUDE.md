@@ -183,8 +183,10 @@ terminal app.
 My daily TODOs are UpNote notes titled `TODO YYYY-MM-DD` in the `TODO`
 notebook. Use `upnote-todo show` to read the open items and `upnote-todo new
 [ITEM ...]` to create today's note (the scheduled task `upnote-todo-morning`
-already does this on weekdays). UpNote has no API: notes are read from its SQLite DB and created
-via the `upnote://` URL scheme, which can't edit a note. Never write to the DB.
+already does this on weekdays). `upnote-todo add ITEM [...]` appends to it by
+pasting with keystrokes (UpNote flashes to the front). UpNote has no API: notes
+are read from its SQLite DB and created via the `upnote://` URL scheme. Never
+write to the DB.
 
 ## GitHub access goes through Passlet
 
