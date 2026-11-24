@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""TODOs in the macOS Reminders app (list "TODO", synced via iCloud).
+"""TODOs in the macOS Reminders app (synced via iCloud).
 
 Usage:
-    todo list                                   open reminders, by due date
-    todo add TITLE [--due DATE] [--priority P]  DATE: YYYY-MM-DD, P: high|medium|low
-    todo done TITLE                             complete the open reminder named TITLE
+    todo [-l LIST] list                                   open reminders, by due date
+    todo [-l LIST] add TITLE [--due DATE] [--priority P]  DATE: YYYY-MM-DD, P: high|medium|low
+    todo [-l LIST] done TITLE                             complete the open reminder named TITLE
+
+LIST defaults to "TODO" (work); "Reminders" is the home list.
 
 Talks to Reminders through JXA (osascript -l JavaScript), which needs
 Automation access to Reminders for the calling app.
@@ -15,7 +17,6 @@ import json
 import subprocess
 import sys
 
-LIST = "TODO"
 PRIORITY = {"high": 1, "medium": 5, "low": 9}  # Reminders' own values; 0 = none
 
 # Runs with the JSON-encoded request as argv[0] and prints JSON.
@@ -46,9 +47,9 @@ function run(argv) {
 """
 
 
-def jxa(**request):
+def jxa(list_name, **request):
     run = subprocess.run(
-        ["osascript", "-l", "JavaScript", "-e", JXA, json.dumps({"list": LIST, **request})],
+        ["osascript", "-l", "JavaScript", "-e", JXA, json.dumps({"list": list_name, **request})],
         capture_output=True, text=True,
     )
     if run.returncode:
@@ -61,6 +62,7 @@ def jxa(**request):
 
 def main():
     parser = argparse.ArgumentParser(usage=__doc__)
+    parser.add_argument("-l", "--list", default="TODO")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     add = sub.add_parser("add")
@@ -75,14 +77,14 @@ def main():
         names = {v: k for k, v in PRIORITY.items()}
         # Reminders treats 1-4 as high and 6-9 as low.
         label = lambda p: "high" if 1 <= p <= 4 else "low" if p >= 6 else names.get(p)
-        for r in sorted(jxa(cmd="list"), key=lambda r: r["due"] or "~"):
+        for r in sorted(jxa(args.list, cmd="list"), key=lambda r: r["due"] or "~"):
             tags = [f"due {r['due'][:10]}" if r["due"] else None, label(r["priority"])]
             print(f"- {r['title']}" + "".join(f" [{t}]" for t in tags if t))
     elif args.cmd == "add":
-        jxa(cmd="add", title=args.title, due=args.due, priority=PRIORITY.get(args.priority, 0))
+        jxa(args.list, cmd="add", title=args.title, due=args.due, priority=PRIORITY.get(args.priority, 0))
         print(f"Added: {args.title}")
     else:
-        jxa(cmd="done", title=args.title)
+        jxa(args.list, cmd="done", title=args.title)
         print(f"Done: {args.title}")
 
 

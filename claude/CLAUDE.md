@@ -180,10 +180,12 @@ terminal app.
 
 ## TODOs live in Reminders
 
-My TODOs are in the macOS Reminders app, list `TODO`. Use `todo list`, `todo
-add TITLE [--due YYYY-MM-DD] [--priority high|medium|low]` and `todo done
-TITLE` (`~/.dotfiles/bin/todo`). The scheduled task "Morning TODO overview"
-sends me a summary on weekday mornings.
+My TODOs are in the macOS Reminders app. Use `todo list`, `todo add TITLE
+[--due YYYY-MM-DD] [--priority high|medium|low]` and `todo done TITLE`
+(`~/.dotfiles/bin/todo`). Pick the list by topic: work items go to the default
+list `TODO`; home and personal things ("remind me to take out the trash") go to
+`Reminders` with `todo -l Reminders ...`. The scheduled task "Morning TODO
+overview" sends me a summary of `TODO` on weekday mornings.
 
 ## GitHub access goes through Passlet
 
