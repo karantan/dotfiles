@@ -4,7 +4,8 @@
 Usage:
     upnote-todo new [ITEM ...]   create today's "TODO YYYY-MM-DD" note, carrying
                                  over unchecked items from the previous one
-    upnote-todo show             print the open items of the latest TODO note
+    upnote-todo show             print the open items of the latest TODO note,
+                                 with the date each was first written down
 
 UpNote has no API. Notes are read from its local SQLite database (read-only)
 and created through its upnote:// URL scheme, which cannot edit an existing
@@ -77,8 +78,14 @@ def main(argv):
         if not notes:
             sys.exit("No TODO notes yet.")
         print(notes[0][0])
+        older = [(title, open_items(h)) for title, h in notes[1:]]
         for item in open_items(notes[0][1]):
-            print(f"- [ ] {item}")
+            since = notes[0][0]
+            for title, items in older:  # walk back while the item was carried over
+                if item not in items:
+                    break
+                since = title
+            print(f"- [ ] {item}" + (f"  (since {since[len(PREFIX):]})" if since != notes[0][0] else ""))
         return
 
     title = PREFIX + datetime.date.today().isoformat()
