@@ -431,9 +431,9 @@
           executable = true;
         };
 
-        # Daily "TODO YYYY-MM-DD" notes in UpNote, see the script's docstring.
-        ".local/bin/upnote-todo" = {
-          source = ./bin/upnote-todo;
+        # TODOs in the Reminders app, see the script's docstring.
+        ".local/bin/todo" = {
+          source = ./bin/todo;
           executable = true;
         };
 

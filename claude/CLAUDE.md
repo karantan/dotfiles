@@ -178,15 +178,12 @@ own shell (tailnet hosts like `ssh cruncher`, anything interactive), use the
 Claude app's built-in terminal panel, or Ghostty if it has to be a separate
 terminal app.
 
-## UpNote TODOs
+## TODOs live in Reminders
 
-My daily TODOs are UpNote notes titled `TODO YYYY-MM-DD` in the `TODO`
-notebook. Use `upnote-todo show` to read the open items and `upnote-todo new
-[ITEM ...]` to create today's note (the scheduled task `upnote-todo-morning`
-already does this on weekdays). `upnote-todo add ITEM [...]` appends to it by
-pasting with keystrokes (UpNote flashes to the front). UpNote has no API: notes
-are read from its SQLite DB and created via the `upnote://` URL scheme. Never
-write to the DB.
+My TODOs are in the macOS Reminders app, list `TODO`. Use `todo list`, `todo
+add TITLE [--due YYYY-MM-DD] [--priority high|medium|low]` and `todo done
+TITLE` (`~/.dotfiles/bin/todo`). The scheduled task "Morning TODO overview"
+sends me a summary on weekday mornings.
 
 ## GitHub access goes through Passlet
 
