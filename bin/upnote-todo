@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Daily TODO notes in UpNote.
+
+Usage:
+    upnote-todo new [ITEM ...]   create today's "TODO YYYY-MM-DD" note, carrying
+                                 over unchecked items from the previous one
+    upnote-todo show             print the open items of the latest TODO note
+
+UpNote has no API. Notes are read from its local SQLite database (read-only)
+and created through its upnote:// URL scheme, which cannot edit an existing
+note. So once today's note exists, new items have to be added by hand.
+"""
+
+import datetime
+import html.parser
+import pathlib
+import sqlite3
+import subprocess
+import sys
+import urllib.parse
+
+DB = pathlib.Path.home() / (
+    "Library/Containers/com.getupnote.desktop/Data/Library/"
+    "Application Support/UpNote/upnote.sqlite3"
+)
+NOTEBOOK = "TODO"
+PREFIX = "TODO "
+
+
+class OpenItems(html.parser.HTMLParser):
+    """Collect the text of unchecked checklist items (<li data-checked="false">)."""
+
+    def __init__(self):
+        super().__init__()
+        self.items, self.stack = [], []  # stack: item index per open <li>, or None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "li":
+            open_item = ("data-checked", "false") in attrs
+            self.stack.append(len(self.items) if open_item else None)
+            if open_item:
+                self.items.append("")
+
+    def handle_endtag(self, tag):
+        if tag == "li" and self.stack:
+            self.stack.pop()
+
+    def handle_data(self, data):
+        if self.stack and self.stack[-1] is not None:
+            self.items[self.stack[-1]] += data
+
+
+def todo_notes():
+    """(title, html) of live TODO notes, newest title first."""
+    db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    rows = db.execute(
+        "SELECT title, html FROM notes WHERE title LIKE ? AND NOT trashed"
+        " AND NOT deleted ORDER BY title DESC",
+        (PREFIX + "____-__-__",),
+    ).fetchall()
+    db.close()
+    return rows
+
+
+def open_items(note_html):
+    parser = OpenItems()
+    parser.feed(note_html)
+    return [i.strip() for i in parser.items if i.strip()]
+
+
+def main(argv):
+    if not argv or argv[0] not in ("new", "show"):
+        sys.exit(__doc__)
+    notes = todo_notes()
+
+    if argv[0] == "show":
+        if not notes:
+            sys.exit("No TODO notes yet.")
+        print(notes[0][0])
+        for item in open_items(notes[0][1]):
+            print(f"- [ ] {item}")
+        return
+
+    title = PREFIX + datetime.date.today().isoformat()
+    if notes and notes[0][0] >= title:
+        sys.exit(f"{title} already exists. UpNote can't edit notes, add items by hand.")
+
+    items = open_items(notes[0][1]) if notes else []
+    items += [i for i in argv[1:] if i not in items]
+    text = "\n".join(f"- [ ] {i}" for i in items) or "- [ ] "
+    query = urllib.parse.urlencode(
+        {"title": title, "text": text, "notebook": NOTEBOOK, "markdown": "true"},
+        quote_via=urllib.parse.quote,
+    )
+    subprocess.run(["open", "-g", f"upnote://x-callback-url/note/new?{query}"], check=True)
+    print(f"Created {title} with {len(items)} item(s).")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -431,6 +431,12 @@
           executable = true;
         };
 
+        # Daily "TODO YYYY-MM-DD" notes in UpNote, see the script's docstring.
+        ".local/bin/upnote-todo" = {
+          source = ./bin/upnote-todo;
+          executable = true;
+        };
+
         # Global instructions for Claude Code. Deliberately *not*
         # `programs.claude-code.context` (which would do the same job): that
         # option copies the file into the Nix store, so ~/.claude/CLAUDE.md
@@ -441,6 +447,17 @@
         # remember to commit them.
         ".claude/CLAUDE.md".source =
           config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/claude/CLAUDE.md";
+      };
+
+      # Weekdays at 08:00 (or on wake, if asleep then): create today's UpNote
+      # TODO note with yesterday's unchecked items.
+      launchd.agents.upnote-todo = {
+        enable = true;
+        config = {
+          ProgramArguments = [ "${pkgs.python3}/bin/python3" "${./bin/upnote-todo}" "new" ];
+          StartCalendarInterval = map (d: { Weekday = d; Hour = 8; Minute = 0; }) [ 1 2 3 4 5 ];
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/upnote-todo.log";
+        };
       };
 
       # Claude Code: the package (tracking unstable — it releases often) plus
