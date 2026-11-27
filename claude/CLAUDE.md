@@ -200,7 +200,12 @@ repos, always request this exact bundle, even for a read:
 --permissions contents:write,pull_requests:write,issues:write,actions:read
 ```
 
-Go beyond it only when a task needs a permission it lacks (e.g. `actions:write`
+For `karantan/claude-skills` (the `~/.claude/skills` repo), always request
+`--repos karantan/claude-skills --permissions contents:write,pull_requests:write`.
+Passlet refuses one grant across two owners, so it is always a separate call.
+The `ebn-passlet` skill wraps both bundles.
+
+Go beyond them only when a task needs a permission they lack (e.g. `actions:write`
 to rerun a workflow). Other repos: exact repos, minimum permissions. This
 overrides the `passlet` skill's minimum-scope advice for these repos. When a
 new grant is needed, say what you are requesting and allow at
