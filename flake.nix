@@ -449,6 +449,17 @@
           config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/claude/CLAUDE.md";
       };
 
+      # Every minute: kill any claude CLI over 4 GB, see the script's docstring.
+      launchd.agents.claude-mem-watchdog = {
+        enable = true;
+        config = {
+          ProgramArguments = [ "${pkgs.python3}/bin/python3" "${./bin/claude-mem-watchdog}" ];
+          StartInterval = 60;
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/claude-mem-watchdog.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/claude-mem-watchdog.log";
+        };
+      };
+
       # Claude Code: the package (tracking unstable — it releases often) plus
       # ~/.claude/settings.json, both managed by the Home Manager module.
       programs.claude-code = {

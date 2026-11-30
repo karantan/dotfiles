@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Kill any Claude Code CLI process whose memory footprint passes a limit.
+
+Usage:
+    claude-mem-watchdog [--limit-gb N] [--dry-run]
+
+Every few weeks all running `claude` CLIs start leaking in lockstep, each
+growing to 11-15 GB until macOS runs out of memory (Oct 4, twice on Nov 30).
+A healthy CLI stays under 1 GB. Killing the leaking process is harmless: the
+desktop app starts the session again on its next message. A launchd agent
+runs this every minute.
+
+Footprint, not RSS: the leaked memory is compressed, so RSS stays small.
+"""
+
+import argparse
+import os
+import re
+import signal
+import subprocess
+import time
+
+UNITS = {"KB": 1 / 1024 / 1024, "MB": 1 / 1024, "GB": 1}
+
+
+def footprint_gb(pid: int) -> float | None:
+    out = subprocess.run(["/usr/bin/footprint", "-p", str(pid)], capture_output=True, text=True).stdout
+    m = re.search(r"Footprint: ([\d.]+) (KB|MB|GB)", out)
+    return float(m[1]) * UNITS[m[2]] if m else None
+
+
+def notify(text: str) -> None:
+    subprocess.run(["/usr/bin/osascript", "-e", f'display notification "{text}" with title "Claude watchdog"'])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit-gb", type=float, default=4)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    pids = subprocess.run(["/usr/bin/pgrep", "-x", "claude"], capture_output=True, text=True).stdout.split()
+    for pid in map(int, pids):
+        gb = footprint_gb(pid)
+        if gb is None or gb < args.limit_gb:
+            if args.dry_run:
+                print(f"pid {pid}: {gb} GB, ok")
+            continue
+        msg = f"Killed claude pid {pid} at {gb:.1f} GB"
+        if args.dry_run:
+            print(f"pid {pid}: {gb:.1f} GB, would kill")
+            continue
+        os.kill(pid, signal.SIGTERM)
+        time.sleep(10)
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        print(time.strftime("%Y-%m-%d %H:%M:%S"), msg, flush=True)
+        notify(msg)
+
+
+if __name__ == "__main__":
+    main()
