@@ -212,6 +212,7 @@
         # cutting token use by 60-90%. Track unstable — it releases often.
         pkgsUnstable.rtk
         pkgs.bun # for hakuto
+        pkgsUnstable.t3code # GUI for coding agents (Claude Code, Codex), trying it out
       ];
 
       programs.direnv = {
