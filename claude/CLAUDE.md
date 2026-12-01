@@ -197,7 +197,7 @@ repos, always request this exact bundle, even for a read:
 
 ```
 --repos teamniteo/ebn,teamniteo/ebn-nixos,teamniteo/easyblognetworks,teamniteo/site-easyblognetworks
---permissions contents:write,pull_requests:write,issues:write,actions:read
+--permissions contents:write,pull_requests:write,issues:write,actions:write
 ```
 
 For `karantan/claude-skills` (the `~/.claude/skills` repo), always request
@@ -205,8 +205,8 @@ For `karantan/claude-skills` (the `~/.claude/skills` repo), always request
 Passlet refuses one grant across two owners, so it is always a separate call.
 The `ebn-passlet` skill wraps both bundles.
 
-Go beyond them only when a task needs a permission they lack (e.g. `actions:write`
-to rerun a workflow). Other repos: exact repos, minimum permissions. This
+Go beyond them only when a task needs a permission they lack (e.g. `workflows:write`
+to edit a workflow file). Other repos: exact repos, minimum permissions. This
 overrides the `passlet` skill's minimum-scope advice for these repos. When a
 new grant is needed, say what you are requesting and allow at
 least 130 seconds for Touch ID approval. Follow the `passlet` skill for the
